@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABU GAMING 5.0</title>
+<style>
+body{
+ background:#080d19;color:white;
+ font-family:Arial;text-align:center;margin:0;
+}
+header{background:#111a2e;padding:20px}
+h1{color:#00e5ff}
+.card{
+ background:#172238;padding:20px;
+ margin:20px auto;border-radius:16px;
+ max-width:400px;
+}
+canvas{
+ background:#03080d;border:2px solid #00e5ff;
+ width:300px;max-width:100%;
+}
+button,select{
+ background:#00d5ff;border:0;
+ padding:12px;border-radius:9px;
+ margin:5px;font-weight:bold;
+}
+.controls{
+ display:grid;grid-template-columns:repeat(3,60px);
+ justify-content:center;gap:5px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎮 ABU GAMING</h1>
+<p>SNAKE GAME 5.0</p>
+</header>
+
+<div class="card">
+<h2>🐍 SNAKE GAME</h2>
+<p>Ball: <span id="score">0</span></p>
+<p>🏆 Rekord: <span id="record">0</span></p>
+
+<label>Ilon rangi:</label>
+<select id="color">
+<option value="#00e5ff">Ko‘k</option>
+<option value="#00ff66">Yashil</option>
+<option value="#ffcc00">Sariq</option>
+<option value="#ff3399">Pushti</option>
+</select>
+
+<br><br>
+
+<label>Tezlik:</label>
+<select id="speed">
+<option value="180">Oson</option>
+<option value="120">O‘rtacha</option>
+<option value="75">Tez</option>
+</select>
+
+<br><br>
+
+<canvas id="game" width="300" height="300"></canvas>
+
+<br>
+<button onclick="start()">▶ BOSHLASH</button>
+<button onclick="stop()">⏸ TO‘XTATISH</button>
+
+<div class="controls">
+<div></div>
+<button onclick="direction(0,-1)">⬆️</button>
+<div></div>
+<button onclick="direction(-1,0)">⬅️</button>
+<button onclick="direction(0,1)">⬇️</button>
+<button onclick="direction(1,0)">➡️</button>
+</div>
+
+<p id="message">Boshlashni bosing!</p>
+</div>
+
+<script>
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+let snake,food,dx,dy,score,timer,running=false;
+
+let record=Number(localStorage.getItem('snakeRecord'))||0;
+document.getElementById('record').textContent=record;
+
+function start(){
+ clearInterval(timer);
+ snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];
+ food={x:10,y:10};
+ dx=1;dy=0;score=0;running=true;
+ document.getElementById('score').textContent=0;
+ document.getElementById('message').textContent='O‘yin boshlandi!';
+ draw();
+ timer=setInterval(move,Number(document.getElementById('speed').value));
+}
+
+function stop(){
+ clearInterval(timer);
+ running=false;
+ document.getElementById('message').textContent='O‘yin to‘xtatildi';
+}
+
+function direction(x,y){
+ if(!running)return;
+ if(x===-dx&&y===-dy)return;
+ dx=x;dy=y;
+}
+
+function draw(){
+ ctx.fillStyle='#03080d';
+ ctx.fillRect(0,0,300,300);
+ ctx.fillStyle='red';
+ ctx.fillRect(food.x*20,food.y*20,18,18);
+ ctx.fillStyle=document.getElementById('color').value;
+ snake.forEach(p=>ctx.fillRect(p.x*20,p.y*20,18,18));
+}
+
+function move(){
+ let head={x:snake[0].x+dx,y:snake[0].y+dy};
+ if(head.x<0||head.y<0||head.x>=15||head.y>=15||
+ snake.some(p=>p.x===head.x&&p.y===head.y)){
+ gameOver();
+ return;
+ }
+ snake.unshift(head);
+ if(head.x===food.x&&head.y===food.y){
+ score++;
+ document.getElementById('score').textContent=score;
+ if(score>record){
+ record=score;
+ localStorage.setItem('snakeRecord',record);
+ document.getElementById('record').textContent=record;
+ }
+ food={x:Math.floor(Math.random()*15),y:Math.floor(Math.random()*15)};
+ }else snake.pop();
+ draw();
+}
+
+function gameOver(){
+ clearInterval(timer);
+ running=false;
+ document.getElementById('message').textContent='O‘yin tugadi! Ball: '+score;
+}
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowUp')direction(0,-1);
+ if(e.key==='ArrowDown')direction(0,1);
+ if(e.key==='ArrowLeft')direction(-1,0);
+ if(e.key==='ArrowRight')direction(1,0);
+});
+
+draw();
+</script>
+</body>
+</html>
